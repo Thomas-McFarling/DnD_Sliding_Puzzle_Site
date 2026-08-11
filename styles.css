@@ -160,8 +160,39 @@ button {
   width: min(100%, 320px);
   aspect-ratio: 1 / 1;
   margin-bottom: 1rem;
+  position: relative;
 }
 
+.order-board.circle {
+  display: block;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.order-board.circle::before {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.order-board.circle .tile {
+  position: absolute;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  min-width: 72px;
+  min-height: 72px;
+  max-width: 112px;
+  max-height: 112px;
+}
 
 .tile {
   border: 4px solid var(--border);

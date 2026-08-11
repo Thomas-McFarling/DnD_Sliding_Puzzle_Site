@@ -12,6 +12,18 @@ const puzzles = [
     solutionText: "The box clicks open.",
     incorrectText: null
   }),
+  new OrderPuzzle({
+    id: "khazan-tomb",
+    title: "Khazan's Tomb",
+    description: "Solve the puzzle of the tomb (don't look until DM says)",
+    prompt: "Cast spells of the correct school on the sigils in the correct order",
+    displayOrder: ["illusion", "evocation", "transmutation", "enchantment", "divination", "conjuration", "necromancy", "abjuration"],
+    correctOrder: [["necromancy", "enchantment", "abjuration", "conjuration", "transmutation", "illusion", "divination", "evocation"], ["evocation", "divination", "illusion", "transmutation", "conjuration", "abjuration", "enchantment", "necromancy"]],
+    buttonLabels: ["./Images/IllusionSigil.png", "./Images/EvocationSigil.png", "./Images/TransmutationSigil.png", "./Images/EnchantmentSigil.png", "./Images/DivinationSigil.png", "./Images/ConjurationSigil.png", "./Images/NecromancySigil.png", "./Images/AbjurationSigil.png"],
+    layout: "circle",
+    hint: null,
+    solutionText: "Something powerful manifests...",
+  }),
   new QuizPuzzle({
     id: "quiz-1",
     title: "Quiz Template",
@@ -31,8 +43,10 @@ const puzzles = [
     displayOrder: ["small", "medium", "large"],
     correctOrder: ["small", "medium", "large"],
     buttonLabels: ["Small", "Medium", "Large"],
+    layout: "circle",
     hint: null
   })
+  
 ];
 
 const puzzleList = document.getElementById("puzzle-list");

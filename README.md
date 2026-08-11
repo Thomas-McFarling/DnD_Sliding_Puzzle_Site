@@ -26,6 +26,7 @@ Open [app.js](app.js) and add a new object of one of the valid types to the `puz
 - `displayOrder` (the order of the buttons)
 - `correctOrder` (the order the buttons must be pressed)
 - `titleLabels` (the text on each button, allows image links)
+- `layout` (currently supports circle and square arangement for buttons)
 
 ## Run locally
 

@@ -252,12 +252,16 @@ class OrderPuzzle extends Puzzle {
     super(options);
     this.size = options.size || 3;
     this.displayOrder = options.displayOrder;
-    this.correctOrder = options.correctOrder;
+    const correctOrder = options.correctOrder;
+    this.allowedOrders = Array.isArray(correctOrder?.[0]) ? correctOrder : [correctOrder];
     this.buttonLabels = options.buttonLabels || [];
     this.pressedOrder = [];
+    this.layout = options.layout || "square";
   }
 
   renderDetails() {
+    const layoutClass = this.layout === "circle" ? "circle" : "";
+
     if (this.hint != null) {
       return `
         <h2>${this.title}</h2>
@@ -267,7 +271,7 @@ class OrderPuzzle extends Puzzle {
           <p>${this.prompt}</p>
         </div>
         <p class="message" id="feedback"></p>
-        <div class="order-board" id="order-board"></div>
+        <div class="order-board ${layoutClass}" id="order-board"></div>
         <div class="slider-actions">
           <button type="button" id="clear-order">Clear</button>
         </div>
@@ -283,7 +287,7 @@ class OrderPuzzle extends Puzzle {
         <p>${this.prompt}</p>
       </div>
       <p class="message" id="feedback"></p>
-      <div class="order-board" id="order-board"></div>
+      <div class="order-board ${layoutClass}" id="order-board"></div>
       <div class="slider-actions">
         <button type="button" id="clear-order">Clear</button>
       </div>
@@ -291,11 +295,12 @@ class OrderPuzzle extends Puzzle {
   }
 
   isSolved(state) {
-    if (state.length !== this.correctOrder.length) {
-      return false;
-    }
-
-    return state.every((value, index) => value === this.correctOrder[index]);
+    return this.allowedOrders.some((allowed) => {
+      if (state.length !== allowed.length) {
+        return false;
+      }
+      return state.every((value, index) => value === allowed[index]);
+    });
   }
 
   selectTile(value) {
@@ -336,7 +341,14 @@ class OrderPuzzle extends Puzzle {
     if (!board || !feedback) return;
 
     board.innerHTML = "";
-    board.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+
+    if (this.layout === "circle") {
+      board.style.gridTemplateColumns = "";
+      board.classList.add("circle");
+    } else {
+      board.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+      board.classList.remove("circle");
+    }
 
     this.displayOrder.forEach((value, index) => {
       const tile = document.createElement("button");
@@ -363,6 +375,27 @@ class OrderPuzzle extends Puzzle {
         }
       } else {
         tile.textContent = tileLabel;
+      }
+
+      if (this.layout === "circle") {
+        const itemCount = this.displayOrder.length;
+        const boardRect = board.getBoundingClientRect();
+        const boardSize = Math.min(boardRect.width, boardRect.height);
+        const sizeByCount = (boardSize * Math.PI * 0.6) / itemCount;
+        const size = Math.min(Math.max(sizeByCount, 60), 115);
+        const radiusPx = Math.max(0, boardSize / 2 - size / 2 - 10);
+        const radius = (radiusPx / boardSize) * 100;
+        const startAngle = itemCount % 2 === 0 ? -Math.PI / 2 + Math.PI / itemCount : -Math.PI / 2;
+        const angle = startAngle + (index / itemCount) * Math.PI * 2;
+        const left = 50 + Math.cos(angle) * radius;
+        const top = 50 + Math.sin(angle) * radius;
+
+        tile.style.position = "absolute";
+        tile.style.left = `${left}%`;
+        tile.style.top = `${top}%`;
+        tile.style.width = `${size}px`;
+        tile.style.height = `${size}px`;
+        tile.style.transform = "translate(-50%, -50%)";
       }
 
       tile.addEventListener("click", () => {
